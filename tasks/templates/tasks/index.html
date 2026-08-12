@@ -1,0 +1,243 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager — SaaS Dashboard</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <span class="brand-name">Task Manager</span>
+            </div>
+
+            <div class="nav-right">
+                <div class="nav-stats">
+                    <span class="nav-badge nav-badge-total" id="nav-total-badge">
+                        <i class="fa-solid fa-layer-group"></i> Total: <strong id="nav-total-val">{{ total_count }}</strong>
+                    </span>
+                    <span class="nav-badge nav-badge-completed" id="nav-completed-badge">
+                        <i class="fa-solid fa-circle-check"></i> Done: <strong id="nav-completed-val">{{ completed_count }}</strong>
+                    </span>
+                    <span class="nav-badge nav-badge-pending" id="nav-pending-badge">
+                        <i class="fa-solid fa-clock"></i> Pending: <strong id="nav-pending-val">{{ pending_count }}</strong>
+                    </span>
+                </div>
+
+                <div class="nav-actions">
+                    <button type="button" class="icon-btn" id="theme-toggle" title="Toggle Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">N</div>
+                        <span class="user-name">Neha</span>
+                        <i class="fa-solid fa-chevron-down profile-arrow"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Container -->
+    <main class="main-layout">
+        <div class="dashboard-grid">
+            
+            <!-- LEFT COLUMN -->
+            <div class="left-column">
+                
+                <!-- Add New Task Card -->
+                <section class="card form-card">
+                    <div class="card-header-flex">
+                        <div class="icon-circle icon-circle-purple">
+                            <i class="fa-solid fa-plus"></i>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Add New Task</h2>
+                            <p class="card-subtitle">Create a new task to stay organized</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{% url 'task_list' %}" class="task-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="{{ form.title.id_for_label }}">Task Title</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-heading input-icon"></i>
+                                {{ form.title }}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.description.id_for_label }}">Description</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-align-left input-icon textarea-icon"></i>
+                                {{ form.description }}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.due_date.id_for_label }}">Due Date</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-calendar-days input-icon"></i>
+                                {{ form.due_date }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-plus"></i> Add Task
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Quick Stats Card -->
+                <section class="card stats-card">
+                    <div class="card-header-flex">
+                        <div class="icon-circle icon-circle-indigo">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Quick Stats</h2>
+                            <p class="card-subtitle">Overview of your task productivity</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box stat-box-total">
+                            <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-number" id="stat-total">{{ total_count }}</span>
+                                <span class="stat-label">Total Tasks</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-box stat-box-completed">
+                            <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-number" id="stat-completed">{{ completed_count }}</span>
+                                <span class="stat-label">Completed</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-box stat-box-pending">
+                            <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-number" id="stat-pending">{{ pending_count }}</span>
+                                <span class="stat-label">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="right-column">
+                <section class="card tasks-card">
+                    <div class="card-header-row">
+                        <div class="card-header-flex">
+                            <div class="icon-circle icon-circle-purple">
+                                <i class="fa-solid fa-bars-progress"></i>
+                            </div>
+                            <div>
+                                <h2 class="card-title">Your Tasks</h2>
+                                <p class="card-subtitle">Manage and track your tasks efficiently</p>
+                            </div>
+                        </div>
+
+                        <div class="filter-wrapper">
+                            <i class="fa-solid fa-filter filter-icon"></i>
+                            <select id="task-filter" class="filter-select">
+                                <option value="all">All Tasks</option>
+                                <option value="pending">Pending</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="task-list" id="task-list">
+                        {% if tasks %}
+                            {% for task in tasks %}
+                                <div class="task-item {% if task.is_completed %}completed{% else %}pending{% endif %}" 
+                                     id="task-{{ task.id }}" 
+                                     data-id="{{ task.id }}"
+                                     data-status="{% if task.is_completed %}completed{% else %}pending{% endif %}">
+                                    
+                                    <div class="task-left">
+                                        <button class="check-toggle-btn complete-btn" data-id="{{ task.id }}" title="Toggle Status">
+                                            <i class="{% if task.is_completed %}fa-solid fa-circle-check check-icon-done{% else %}fa-regular fa-circle check-icon-pending{% endif %}"></i>
+                                        </button>
+                                        
+                                        <div class="task-details">
+                                            <div class="task-title-row">
+                                                <h3 class="task-title">{{ task.title }}</h3>
+                                                <span class="status-badge {% if task.is_completed %}badge-completed{% else %}badge-pending{% endif %}">
+                                                    {% if task.is_completed %}
+                                                        <i class="fa-solid fa-check"></i> Completed
+                                                    {% else %}
+                                                        <i class="fa-solid fa-clock"></i> Pending
+                                                    {% endif %}
+                                                </span>
+                                            </div>
+                                            
+                                            {% if task.description %}
+                                                <p class="task-description">{{ task.description }}</p>
+                                            {% endif %}
+                                            
+                                            {% if task.due_date %}
+                                                <div class="task-meta">
+                                                    <span class="due-date">
+                                                        <i class="fa-regular fa-calendar-days"></i> Due: {{ task.due_date|date:"M d, Y" }}
+                                                    </span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="task-actions">
+                                        <button class="btn btn-sm btn-action-toggle complete-btn" data-id="{{ task.id }}">
+                                            {% if task.is_completed %}
+                                                <i class="fa-solid fa-rotate-left"></i> Undo
+                                            {% else %}
+                                                <i class="fa-solid fa-check"></i> Complete
+                                            {% endif %}
+                                        </button>
+                                        <button class="btn btn-sm btn-delete delete-btn" data-id="{{ task.id }}" title="Delete Task">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <div class="empty-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                                <h3>No Tasks Available</h3>
+                                <p>Create a task on the left panel to get started!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>© 2025 Task Manager. Built with Django & ❤️ by Neha</p>
+    </footer>
+
+    <!-- Custom JavaScript -->
+    <script src="{% static 'tasks/script.js' %}"></script>
+</body>
+</html>
